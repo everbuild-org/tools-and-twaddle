@@ -1,6 +1,6 @@
 [versions]
 minestom = "26_3-SNAPSHOT"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 log4j = "2.26.1"
 slf4j = "2.0.20"
 junit = "6.1.3"
