@@ -61,7 +61,7 @@ fun createLootTableCodec(
             "random_sequence", Codec.STRING.optional(), LootTable::randomSequence,
             "modifier", modifierCodec.listOrSingle().optional(emptyList()), LootTable::modifiers,
         ) { type, pools, randomSequence, modifiers ->
-            LootTable(type, pools, randomSequence, modifiers)
+            LootTable(type, pools, randomSequence, modifiers.orEmpty())
         }
     }
 }
