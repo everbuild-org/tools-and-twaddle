@@ -31,6 +31,7 @@ fun createLootModifierCodec(
         LootModifier::withoutConditions,
         "condition", predicateCodec.listOrSingle().optional(emptyList()), LootModifier::conditions,
     ) { modifier, conditions ->
-        if (conditions.isEmpty()) modifier else LootModifierWithConditions(modifier, conditions)
+        val predicates = conditions.orEmpty()
+        if (predicates.isEmpty()) modifier else LootModifierWithConditions(modifier, predicates)
     }!!
 }

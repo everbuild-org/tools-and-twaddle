@@ -70,5 +70,5 @@ internal fun <T : LootEntryData> lootEntryCodec(
     "condition", predicateCodec.listOrSingle().optional(emptyList()), { it.predicates },
     "modifier", modifierCodec.listOrSingle().optional(emptyList()), { it.modifiers },
 ) { value, weight, quality, conditions, functions ->
-    LootEntry(value, weight ?: 1, quality ?: 0, conditions, functions)
+    LootEntry(value, weight ?: 1, quality ?: 0, conditions.orEmpty(), functions.orEmpty())
 }
