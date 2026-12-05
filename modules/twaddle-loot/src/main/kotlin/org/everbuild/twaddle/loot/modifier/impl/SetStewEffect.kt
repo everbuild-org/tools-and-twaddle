@@ -37,10 +37,10 @@ internal class SetStewEffectLootModifierType : LootModifierType {
         val declaration = modifier as SetStewEffectLootModifier
         if (item.material() != Material.SUSPICIOUS_STEW || declaration.effects.isEmpty()) return item
 
-        val selected = declaration.effects[random.nextInt(declaration.effects.size)]
-        val effect = PotionEffect.fromKey(selected.type)
-            ?: error("No potion effect registered for ${selected.type}")
-        val providerDuration = selected.duration.get(context, random)
+        (val effectType = type, val duration) = declaration.effects[random.nextInt(declaration.effects.size)]
+        val effect = PotionEffect.fromKey(effectType)
+            ?: error("No potion effect registered for ${effectType}")
+        val providerDuration = duration.get(context, random)
         val durationTicks = if (effect.instantaneous()) providerDuration else providerDuration * 20
         val stewEffects = item.get(DataComponents.SUSPICIOUS_STEW_EFFECTS) ?: SuspiciousStewEffects.EMPTY
         return item.with(

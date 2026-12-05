@@ -36,15 +36,15 @@ internal class EnchantedCountIncreaseLootModifierType : LootModifierType {
     )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as EnchantedCountIncreaseLootModifier
-        require(declaration.limit >= 0) { "enchanted_count_increase limit must be non-negative" }
+        (val limit, val enchantment, val count) = modifier as EnchantedCountIncreaseLootModifier
+        require(limit >= 0) { "enchanted_count_increase limit must be non-negative" }
         val level = context[EnchantmentLevelContext]?.enchantments()?.entries
-            ?.firstOrNull { it.key.key() == declaration.enchantment }?.value ?: 0
+            ?.firstOrNull { it.key.key() == enchantment }?.value ?: 0
         if (level <= 0) return item
 
-        val extra = floor(declaration.count.get(context, random) * level).toInt()
+        val extra = floor(count.get(context, random) * level).toInt()
         val resultingCount = Math.addExact(item.amount(), extra)
-        val limitedCount = if (declaration.limit == 0) resultingCount else minOf(resultingCount, declaration.limit)
+        val limitedCount = if (limit == 0) resultingCount else minOf(resultingCount, limit)
         return if (limitedCount <= 0) ItemStack.AIR else item.withAmount(limitedCount)
     }
 }

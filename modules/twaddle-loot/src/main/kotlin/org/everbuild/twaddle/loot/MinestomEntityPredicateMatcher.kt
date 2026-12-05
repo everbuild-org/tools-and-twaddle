@@ -152,7 +152,7 @@ internal class MinestomEntityPredicateMatcher(
 
     private fun matchesEffects(entity: Entity, predicate: EntityEffectsPredicate): Boolean {
         val effects = entity.activeEffects.associateBy { it.potion.effect.key() }
-        return predicate.effects.all { (key, requirement) ->
+        return predicate.effects.all { [key, requirement] ->
             val timed = effects[key] ?: return@all false
             val potion = timed.potion
             val remainingDuration = if (potion.duration() < 0) {
@@ -209,7 +209,7 @@ internal class MinestomEntityPredicateMatcher(
         equipment: Map<String, net.minestom.server.codec.Codec.RawValue>,
     ): Boolean {
         val handler = entity as? EquipmentHandler ?: return false
-        return equipment.all { (slotName, rawPredicate) ->
+        return equipment.all { [slotName, rawPredicate] ->
             val slot = slot(slotName) ?: return@all false
             itemPredicateMatcher.matches(handler.getEquipment(slot), rawPredicate)
         }
@@ -271,9 +271,9 @@ internal class MinestomEntityPredicateMatcher(
         entries: RegistryEntrySet,
         registry: Registry<T>,
         value: RegistryKey<T>,
-    ): Boolean = entries.values.any { reference ->
-        if (reference.tag) registry.getTag(reference.key)?.contains(value) == true
-        else reference.key == value.key()
+    ): Boolean = entries.values.any { (val tag, val key) ->
+        if (tag) registry.getTag(key)?.contains(value) == true
+        else key == value.key()
     }
 }
 

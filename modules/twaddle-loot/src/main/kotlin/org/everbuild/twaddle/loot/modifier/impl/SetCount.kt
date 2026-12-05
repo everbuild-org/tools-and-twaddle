@@ -33,8 +33,8 @@ internal class SetCountLootModifierType : LootModifierType {
     )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as SetCountLootModifier
-        val count = declaration.count.get(context, random) + if (declaration.add) item.amount() else 0
+        (val countProvider = count, val add) = modifier as SetCountLootModifier
+        val count = countProvider.get(context, random) + if (add) item.amount() else 0
         return if (count <= 0) ItemStack.AIR else item.withAmount(count)
     }
 }

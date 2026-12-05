@@ -14,9 +14,9 @@ private data class WeatherCheckPredicate(val raining: Boolean?, val thundering: 
     override fun type() = ContextPredicateKeys.WEATHER_CHECK
 
     override fun test(context: DataContext, random: Random): Boolean {
-        val weather = context.getBehaviour(WeatherContext)
-        return (raining == null || (weather.raining || weather.thundering) == raining) &&
-            (thundering == null || weather.thundering == thundering)
+        (val isRaining = raining, val isThundering = thundering) = context.getBehaviour(WeatherContext)
+        return (raining == null || (isRaining || isThundering) == raining) &&
+            (thundering == null || isThundering == thundering)
     }
 }
 

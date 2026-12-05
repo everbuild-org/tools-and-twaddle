@@ -35,13 +35,13 @@ internal class ExplorationMapLootModifierType : LootModifierType {
         )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val mapModifier = modifier as ExplorationMapLootModifier
+        (val destination, val decoration, val zoom, val searchRadius, val skipExistingChunks) = modifier as ExplorationMapLootModifier
         val request = ExplorationMapRequest(
-            mapModifier.destination,
-            mapModifier.decoration,
-            mapModifier.zoom,
-            mapModifier.searchRadius,
-            mapModifier.skipExistingChunks,
+            destination,
+            decoration,
+            zoom,
+            searchRadius,
+            skipExistingChunks,
         )
         val map = context[ExplorationMapContext].createMap(item, request, context) ?: return item
         return map.withAmount(item.amount())

@@ -40,14 +40,14 @@ internal class EnchantWithLevelsLootModifierType : LootModifierType {
         )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as EnchantWithLevelsLootModifier
+        (val configuredOptions = options, val levels, val includeAdditionalCostComponent) = modifier as EnchantWithLevelsLootModifier
         val enchantability = item.get(DataComponents.ENCHANTABLE) ?: return item
         if (enchantability <= 0) return item
 
         val registry = context.enchantmentRegistry()
-        val options = declaration.options?.let { registry.enchantmentOptions(it) } ?: registry.keys().toList()
+        val options = configuredOptions?.let { registry.enchantmentOptions(it) } ?: registry.keys().toList()
         val isBook = item.material() == Material.BOOK
-        val baseLevelCost = declaration.levels.get(context, random)
+        val baseLevelCost = levels.get(context, random)
         var levelCost = baseLevelCost
         levelCost += 1 + random.nextInt(enchantability / 4 + 1) + random.nextInt(enchantability / 4 + 1)
         val randomSpan = (random.nextFloat() + random.nextFloat() - 1f) * 0.15f
@@ -82,11 +82,11 @@ internal class EnchantWithLevelsLootModifierType : LootModifierType {
         val result = if (isBook) ItemStack.of(Material.ENCHANTED_BOOK) else item
         val component = if (isBook) DataComponents.STORED_ENCHANTMENTS else DataComponents.ENCHANTMENTS
         val existing = result.get(component) ?: EnchantmentList.EMPTY
-        val enchanted = selected.fold(result) { stack, enchantment ->
+        val enchanted = selected.fold(result) { stack, (val key, val level) ->
             val current = stack.get(component) ?: existing
-            stack.with(component, current.with(enchantment.key, enchantment.level))
+            stack.with(component, current.with(key, level))
         }
-        if (declaration.includeAdditionalCostComponent && context.lootAdditionalTradeCostAllowed() && baseLevelCost > 0) {
+        if (includeAdditionalCostComponent && context.lootAdditionalTradeCostAllowed() && baseLevelCost > 0) {
             return enchanted.with(DataComponents.ADDITIONAL_TRADE_COST, baseLevelCost)
         }
         return enchanted

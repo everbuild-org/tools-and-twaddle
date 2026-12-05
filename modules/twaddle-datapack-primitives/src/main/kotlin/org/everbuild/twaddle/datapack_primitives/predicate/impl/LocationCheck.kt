@@ -22,13 +22,13 @@ private data class LocationCheckPredicate(
     override fun type() = ContextPredicateKeys.LOCATION_CHECK
 
     override fun test(context: DataContext, random: Random): Boolean {
-        val location = context.getBehaviour(LocationContextKey)
+        (val origin, val evaluator) = context.getBehaviour(LocationContextKey)
         val position = ContextLocation(
-            location.origin.x + offsetX,
-            location.origin.y + offsetY,
-            location.origin.z + offsetZ,
+            origin.x + offsetX,
+            origin.y + offsetY,
+            origin.z + offsetZ,
         )
-        return predicate?.let { location.evaluator.matches(position, it) } ?: true
+        return predicate?.let { evaluator.matches(position, it) } ?: true
     }
 }
 

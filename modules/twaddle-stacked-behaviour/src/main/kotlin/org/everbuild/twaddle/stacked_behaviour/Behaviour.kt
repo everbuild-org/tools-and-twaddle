@@ -39,11 +39,11 @@ class Behaviour<R : StackedRuleset<R, *>> internal constructor(
             val combined = linkedMapOf<ActivityKey<R, *>, RuleChain<*>>()
             val configurations = linkedMapOf<Class<*>, Any>()
             for (behaviour in behaviours) {
-                for ((key, chain) in behaviour.activities) {
+                for ([key, chain] in behaviour.activities) {
                     require(key !in combined) { "Multiple contributions for activity $key" }
                     combined[key] = chain
                 }
-                for ((type, value) in behaviour.configurations) {
+                for ([type, value] in behaviour.configurations) {
                     require(type !in configurations) { "Multiple contributions for configuration ${type.name}" }
                     configurations[type] = value
                 }

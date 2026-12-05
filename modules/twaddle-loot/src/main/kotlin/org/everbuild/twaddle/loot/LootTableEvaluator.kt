@@ -142,14 +142,14 @@ class LootTableEvaluator(
 
     private fun choose(candidates: List<LootEntryCandidate>, luck: Float, random: Random): LootEntryCandidate? {
         if (candidates.isEmpty()) return null
-        val weights = candidates.map { candidate ->
-            floorWeight(candidate.weight.toDouble() + candidate.quality.toDouble() * luck)
+        val weights = candidates.map { (val weight, val quality) ->
+            floorWeight(weight.toDouble() + quality.toDouble() * luck)
         }
         val total = weights.fold(0L, Math::addExact)
         if (total <= 0L) return null
 
         var remaining = random.nextLong(total)
-        for ((index, weight) in weights.withIndex()) {
+        for ([index, weight] in weights.withIndex()) {
             if (remaining < weight) return candidates[index]
             remaining -= weight
         }

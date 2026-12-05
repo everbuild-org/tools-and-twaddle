@@ -67,8 +67,8 @@ internal val registryEntrySetCodec: Codec<RegistryEntrySet> = Codec.Either(
         RegistryEntrySet(values.map(::parseRegistryEntryReference))
     },
     { set ->
-        val values = set.values.map { reference ->
-            (if (reference.tag) "#" else "") + reference.key.asString()
+        val values = set.values.map { (val tag, val key) ->
+            (if (tag) "#" else "") + key.asString()
         }
         if (values.size == 1) Either.left(values.single()) else Either.right(values)
     },

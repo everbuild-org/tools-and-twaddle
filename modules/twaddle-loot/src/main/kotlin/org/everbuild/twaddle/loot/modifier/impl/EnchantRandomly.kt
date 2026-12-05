@@ -39,13 +39,13 @@ internal class EnchantRandomlyLootModifierType : LootModifierType {
         )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as EnchantRandomlyLootModifier
+        (val configuredOptions = options, val onlyCompatible, val includeAdditionalCostComponent) = modifier as EnchantRandomlyLootModifier
         val registry = context.enchantmentRegistry()
-        val options = declaration.options?.let { registry.enchantmentOptions(it) } ?: registry.keys().toList()
+        val options = configuredOptions?.let { registry.enchantmentOptions(it) } ?: registry.keys().toList()
         val isBook = item.material() == Material.BOOK
         val candidates = options.filter { key ->
             val enchantment = checkNotNull(registry.get(key))
-            !declaration.onlyCompatible || isBook || enchantment.supportedItems().contains(RegistryKey.of(item.material().key()))
+            !onlyCompatible || isBook || enchantment.supportedItems().contains(RegistryKey.of(item.material().key()))
         }
         if (candidates.isEmpty()) return item
 
@@ -56,7 +56,7 @@ internal class EnchantRandomlyLootModifierType : LootModifierType {
         val component = if (isBook) DataComponents.STORED_ENCHANTMENTS else DataComponents.ENCHANTMENTS
         val existing = result.get(component) ?: EnchantmentList.EMPTY
         val enchanted = result.with(component, existing.with(selected, level))
-        if (declaration.includeAdditionalCostComponent && context.lootAdditionalTradeCostAllowed()) {
+        if (includeAdditionalCostComponent && context.lootAdditionalTradeCostAllowed()) {
             val additionalCost = 2 + random.nextInt(5 + level * 10) + 3 * level
             return enchanted.with(DataComponents.ADDITIONAL_TRADE_COST, additionalCost)
         }

@@ -27,7 +27,7 @@ open class StackedRuleset<R : StackedRuleset<R, *>, out E : RulesetEditor<R>> pr
         fun <R : StackedRuleset<R, *>> combine(vararg rulesets: StackedRuleset<R, *>): StackedRuleset<R, RulesetEditor<R>> {
             val combined = linkedMapOf<Key, Behaviour<R>>()
             for (ruleset in rulesets) {
-                for ((key, incoming) in ruleset.behaviours) {
+                for ([key, incoming] in ruleset.behaviours) {
                     val existing = combined[key]
                     combined[key] = if (existing == null) incoming else Behaviour.combine(existing, incoming)
                 }

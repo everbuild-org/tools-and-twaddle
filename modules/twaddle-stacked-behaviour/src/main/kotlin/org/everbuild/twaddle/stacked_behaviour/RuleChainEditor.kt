@@ -50,7 +50,7 @@ class RuleChainEditor<T : ActivityContext>(
     fun remove(rule: Rule<T>) = remove(rule.key)
 
     fun remove(key: Rule.Key<T>) {
-        val (rules, index) = locate(key)
+        val [rules, index] = locate(key)
         val updated = rules.toMutableList()
         updated.removeAt(index)
         commit(updated)
@@ -65,7 +65,7 @@ class RuleChainEditor<T : ActivityContext>(
         anchor: Rule.Key<T>,
         build: RuleChainDsl<T>.() -> Unit,
     ) {
-        val (rules, index) = locate(anchor)
+        val [rules, index] = locate(anchor)
         insert(rules, index, newRules(build))
     }
 
@@ -78,7 +78,7 @@ class RuleChainEditor<T : ActivityContext>(
         anchor: Rule.Key<T>,
         build: RuleChainDsl<T>.() -> Unit,
     ) {
-        val (rules, index) = locate(anchor)
+        val [rules, index] = locate(anchor)
         insert(rules, index + 1, newRules(build))
     }
 
@@ -91,7 +91,7 @@ class RuleChainEditor<T : ActivityContext>(
         target: Rule.Key<T>,
         build: RuleChainDsl<T>.() -> Unit,
     ) {
-        val (rules, index) = locate(target)
+        val [rules, index] = locate(target)
         val replacements = newRules(build)
 
         commit(buildList {

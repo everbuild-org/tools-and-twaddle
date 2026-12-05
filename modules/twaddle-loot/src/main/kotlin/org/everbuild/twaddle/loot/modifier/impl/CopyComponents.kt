@@ -24,10 +24,10 @@ internal class CopyComponentsLootModifierType : LootModifierType {
 
     @Suppress("UnstableApiUsage")
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as CopyComponentsLootModifier
-        val sourceComponents = context[LootComponentSourceAccessContext].getComponents(declaration.source) ?: return item
-        val included = declaration.include?.toSet()
-        val excluded = declaration.exclude.orEmpty().toSet()
+        (val source, val include, val exclude) = modifier as CopyComponentsLootModifier
+        val sourceComponents = context[LootComponentSourceAccessContext].getComponents(source) ?: return item
+        val included = include?.toSet()
+        val excluded = exclude.orEmpty().toSet()
 
         var result = item
         for (entry in sourceComponents.entrySet()) {

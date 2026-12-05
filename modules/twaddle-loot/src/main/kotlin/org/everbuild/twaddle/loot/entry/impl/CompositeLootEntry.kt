@@ -81,9 +81,9 @@ internal class SequenceLootEntryType : LootEntryType {
     override fun expand(entry: LootEntry, evaluation: LootEntryEvaluation): LootEntryExpansion {
         val candidates = mutableListOf<LootEntryCandidate>()
         for (child in (entry.value as SequenceLootEntryData).children) {
-            val expansion = evaluation.expand(child)
-            candidates += expansion.candidates
-            if (!expansion.succeeded) {
+            (val expandedCandidates = candidates, val succeeded) = evaluation.expand(child)
+            candidates += expandedCandidates
+            if (!succeeded) {
                 return LootEntryExpansion(false, candidates).withParentModifiers(entry.modifiers)
             }
         }

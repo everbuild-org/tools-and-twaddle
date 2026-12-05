@@ -34,7 +34,7 @@ internal class SetEnchantmentsLootModifierType : LootModifierType {
         )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as SetEnchantmentsLootModifier
+        (val configuredEnchantments = enchantments, val add) = modifier as SetEnchantmentsLootModifier
         val enchantmentRegistry = context.enchantmentRegistry()
         val result = if (item.material() == Material.BOOK) item.withMaterial(Material.ENCHANTED_BOOK) else item
         val component = if (result.material() == Material.ENCHANTED_BOOK) {
@@ -43,10 +43,10 @@ internal class SetEnchantmentsLootModifierType : LootModifierType {
             DataComponents.ENCHANTMENTS
         }
         val current = result.get(component) ?: EnchantmentList.EMPTY
-        val updated = declaration.enchantments.entries.fold(current) { enchantments, (key, levelProvider) ->
+        val updated = configuredEnchantments.entries.fold(current) { enchantments, [key, levelProvider] ->
             val enchantment = RegistryKey.of<Enchantment>(key)
             check(enchantmentRegistry.get(enchantment) != null) { "No enchantment registered for $key" }
-            val level = levelProvider.get(context, random) + if (declaration.add) enchantments.level(enchantment) else 0
+            val level = levelProvider.get(context, random) + if (add) enchantments.level(enchantment) else 0
             val clampedLevel = level.coerceIn(0, 255)
             if (clampedLevel == 0) enchantments.remove(enchantment) else enchantments.with(enchantment, clampedLevel)
         }

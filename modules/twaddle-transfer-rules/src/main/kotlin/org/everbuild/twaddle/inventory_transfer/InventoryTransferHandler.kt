@@ -49,7 +49,7 @@ class InventoryTransferHandler internal constructor(
         if (!transfer.moved) return reject(player)
 
         val cursor = playerInventory.cursorItem
-        transfer.changes.forEach { (destinationSlot, item) ->
+        transfer.changes.forEach { [destinationSlot, item] ->
             targetInventory.setItemStack(destinationSlot, item)
             EventDispatcher.call(
                 InventoryClickEvent(

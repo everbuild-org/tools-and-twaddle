@@ -6,7 +6,7 @@ import org.everbuild.twaddle.stacked_behaviour.dsl.StackedBehaviourDslMarker
 class BehaviourEditor<R : StackedRuleset<R, *>>(
     behaviour: Behaviour<R> = Behaviour(emptyMap()),
 ) {
-    private val activities = behaviour.activities.mapValues { (_, chain) -> RuleChainEditor(chain) }.toMutableMap()
+    private val activities = behaviour.activities.mapValues { [_, chain] -> RuleChainEditor(chain) }.toMutableMap()
     private val configurations = behaviour.configurations.toMutableMap()
 
     fun <T : Any> configuration(type: Class<T>): T? = configurations[type]?.let(type::cast)
@@ -31,7 +31,7 @@ class BehaviourEditor<R : StackedRuleset<R, *>>(
         activities.getOrPut(key) { RuleChainEditor<C>(null) } as RuleChainEditor<C>
 
     fun build(): Behaviour<R> = Behaviour(
-        activities.mapNotNull { (key, editor) -> editor.build()?.let { key to it } }.toMap(),
+        activities.mapNotNull { [key, editor] -> editor.build()?.let { key to it } }.toMap(),
         configurations,
     )
 }
