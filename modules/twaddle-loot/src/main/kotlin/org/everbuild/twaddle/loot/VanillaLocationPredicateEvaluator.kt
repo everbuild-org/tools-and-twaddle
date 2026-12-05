@@ -63,10 +63,10 @@ internal class VanillaLocationPredicateEvaluator(
     }
 
     private fun matchesCoordinates(position: ContextLocation, predicate: LocationPredicate): Boolean {
-        val coordinates = predicate.position ?: return true
-        return coordinates.x.matchesOptional(position.x) &&
-            coordinates.y.matchesOptional(position.y) &&
-            coordinates.z.matchesOptional(position.z)
+        (val x, val y, val z) = predicate.position ?: return true
+        return x.matchesOptional(position.x) &&
+            y.matchesOptional(position.y) &&
+            z.matchesOptional(position.z)
     }
 
     private fun matchesBlock(block: Block, predicate: BlockLocationPredicate): Boolean {
@@ -88,7 +88,7 @@ internal class VanillaLocationPredicateEvaluator(
         } else {
             block.properties()
         }
-        return predicate.state.orEmpty().all { (name, range) ->
+        return predicate.state.orEmpty().all { [name, range] ->
             properties[name]?.let { matchesState(it, range) } == true
         }
     }
@@ -157,11 +157,11 @@ internal class VanillaLocationPredicateEvaluator(
         entries: RegistryEntrySet,
         registry: Registry<T>,
         value: RegistryKey<T>,
-    ): Boolean = entries.values.any { reference ->
-        if (reference.tag) {
-            registry.getTag(reference.key)?.contains(value) == true
+    ): Boolean = entries.values.any { (val tag, val key) ->
+        if (tag) {
+            registry.getTag(key)?.contains(value) == true
         } else {
-            reference.key == value.key()
+            key == value.key()
         }
     }
 }

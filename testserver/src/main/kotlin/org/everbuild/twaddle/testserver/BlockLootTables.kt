@@ -59,7 +59,7 @@ internal class BlockLootTables private constructor(
         fun load(): BlockLootTables {
             val loot = VanillaLootSupport.vanilla()
             val tables = DataDriven<LootTable>()
-            val reload = DataSources {
+            (val successful, val diagnostics) = DataSources {
                 tables via {
                     +ClasspathSource(BlockLootTables::class)(
                         blockLootTablePattern(),
@@ -67,9 +67,9 @@ internal class BlockLootTables private constructor(
                     )
                 }
             }.reloadBlocking()
-            check(reload.successful) {
-                reload.diagnostics.joinToString("\n") { diagnostic ->
-                    listOfNotNull(diagnostic.key?.toString(), diagnostic.origin, diagnostic.message).joinToString(": ")
+            check(successful) {
+                diagnostics.joinToString("\n") { (val key, val origin, val message) ->
+                    listOfNotNull(key?.toString(), origin, message).joinToString(": ")
                 }
             }
             check(tables.snapshot().entries.isNotEmpty()) { "No Minecraft block loot tables were loaded" }

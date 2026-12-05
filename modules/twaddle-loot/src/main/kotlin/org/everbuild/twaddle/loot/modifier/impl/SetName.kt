@@ -22,12 +22,12 @@ internal class SetNameLootModifierType : LootModifierType {
         StructCodec.struct("name", Codec.COMPONENT.optional(), { (it as SetNameLootModifier).name }, "target", Codec.STRING.optional(), { (it as SetNameLootModifier).target }, ::SetNameLootModifier)!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as SetNameLootModifier
-        val name = declaration.name ?: return item
-        return when (declaration.target ?: "custom_name") {
+        (val configuredName = name, val target) = modifier as SetNameLootModifier
+        val name = configuredName ?: return item
+        return when (target ?: "custom_name") {
             "custom_name" -> item.with(DataComponents.CUSTOM_NAME, name)
             "item_name" -> item.with(DataComponents.ITEM_NAME, name)
-            else -> error("Unsupported set_name target '${declaration.target}'")
+            else -> error("Unsupported set_name target '${target}'")
         }
     }
 }

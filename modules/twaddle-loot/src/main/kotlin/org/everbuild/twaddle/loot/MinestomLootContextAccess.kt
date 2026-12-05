@@ -103,7 +103,7 @@ private fun decodeBlockPredicate(
     registries: Registries,
 ): MinestomBlockPredicate {
     val json = JsonObject()
-    for ((name, rawValue) in fields) {
+    for ([name, rawValue] in fields) {
         json.add(name, rawValue.convertTo(Transcoder.JSON).orElseThrow())
     }
     return MinestomBlockPredicate.CODEC

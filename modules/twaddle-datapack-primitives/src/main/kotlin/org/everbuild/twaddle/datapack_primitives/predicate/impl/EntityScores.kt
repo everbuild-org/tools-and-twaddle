@@ -20,7 +20,7 @@ private data class EntityScoresPredicate(
     override fun test(context: DataContext, random: Random): Boolean {
         val accessor = context[ScoreContext]
         val target = ScoreTarget(entity, null)
-        return scores.all { (objective, test) ->
+        return scores.all { [objective, test] ->
             val value = accessor.getScore(target, objective) ?: return@all false
             test.matches(value, context, random) { actual, min, max ->
                 (min == null || actual >= min) && (max == null || actual <= max)

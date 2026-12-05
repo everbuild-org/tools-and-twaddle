@@ -23,7 +23,7 @@ open class BlockRulesetApplicator {
                 Key.key(namespace, "${blockKey.namespace()}/${blockKey.value()}")
             },
             blockHandlerFactory = blockHandlerFactory
-        ).forEach { (key, handler) ->
+        ).forEach { [key, handler] ->
             MinecraftServer.getBlockManager().registerHandler(key) { handler }
         }
     }

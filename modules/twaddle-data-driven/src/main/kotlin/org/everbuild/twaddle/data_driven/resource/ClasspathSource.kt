@@ -77,7 +77,7 @@ class ClasspathSource(anchor: KClass<*>) : DataSource {
         if (resources.isEmpty() && limitations.isNotEmpty()) {
             throw IOException("Could not enumerate resources for $description: ${limitations.joinToString("; ")}")
         }
-        return resources.distinctBy { it.path to it.origin }.sortedBy { it.path }
+        return resources.distinctBy { (val path, val origin) -> path to origin }.sortedBy { it.path }
     }
 
     private fun addSystemClasspathRoots(roots: MutableMap<String, URL>) {

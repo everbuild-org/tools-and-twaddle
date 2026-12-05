@@ -34,11 +34,11 @@ internal class FilteredLootModifierType : LootModifierType {
         )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack? {
-        val filtered = modifier as FilteredLootModifier
-        val nestedModifiers = if (context[ItemPredicateMatcherContext].matches(item, filtered.itemFilter)) {
-            filtered.onPass
+        (val itemFilter, val onPass, val onFail) = modifier as FilteredLootModifier
+        val nestedModifiers = if (context[ItemPredicateMatcherContext].matches(item, itemFilter)) {
+            onPass
         } else {
-            filtered.onFail
+            onFail
         }
 
         val registry = context[LootModifierRegistryContext]

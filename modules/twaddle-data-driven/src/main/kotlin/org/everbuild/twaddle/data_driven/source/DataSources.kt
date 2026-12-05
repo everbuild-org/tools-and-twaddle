@@ -24,7 +24,7 @@ class DataSources @JvmOverloads constructor(
     private val eventNode: EventNode<in DataSourceReloadEvent>? = null,
     block: DataSourcesBuilder.() -> Unit,
 ) {
-    private val bindings: List<RegistryBinding<*>> = DataSourcesBuilder().apply(block).targets.map { (registry, declarations) ->
+    private val bindings: List<RegistryBinding<*>> = DataSourcesBuilder().apply(block).targets.map { [registry, declarations] ->
         RegistryBinding(registry, declarations.toList())
     }
     private val reloadMutex = Mutex()
@@ -48,9 +48,9 @@ class DataSources @JvmOverloads constructor(
             return@withLock ReloadResult.failure(diagnostics.toList())
         }
 
-        val published = candidates.map { (binding, candidate) -> binding.publish(candidate) }
+        val published = candidates.map { [binding, candidate] -> binding.publish(candidate) }
         if (eventNode != null) {
-            published.forEach { (registry, snapshot) ->
+            published.forEach { [registry, snapshot] ->
                 try {
                     eventNode.call(DataSourceReloadEvent(registry, snapshot))
                 } catch (failure: Exception) {
@@ -92,18 +92,18 @@ private class RegistryBinding<T : Any>(val registry: DataDriven<T>, private val 
             when (declaration) {
                 is Definition<*> -> put(declaration.key, declaration.value as T, declaration.origin, entries, provenance, diagnostics)
                 is BoundSource<*> -> {
-                    val source = declaration as BoundSource<T>
+                    (val source, val pattern, val loader) = declaration as BoundSource<T>
                     val resources = try {
-                        source.source.discover()
+                        source.discover()
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
-                        throw IOException("Failed discovering resources from ${source.source.description}", failure)
+                        throw IOException("Failed discovering resources from ${source.description}", failure)
                     }
                     for (resource in resources) {
-                        val key = source.pattern.key(resource.path) ?: continue
+                        val key = pattern.key(resource.path) ?: continue
                         val value = try {
-                            source.loader.load(resource)
+                            loader.load(resource)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (failure: Exception) {

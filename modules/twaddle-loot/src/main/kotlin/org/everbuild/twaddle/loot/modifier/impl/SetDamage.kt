@@ -29,9 +29,9 @@ internal class SetDamageLootModifierType : LootModifierType {
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
         val maxDamage = item.get(DataComponents.MAX_DAMAGE) ?: return item
         if (maxDamage <= 0) return item
-        val declaration = modifier as SetDamageLootModifier
-        val base = if (declaration.add) 1f - (item.get(DataComponents.DAMAGE) ?: 0).toFloat() / maxDamage else 0f
-        val damageRatio = 1f - (declaration.damage.get(context, random) + base).coerceIn(0f, 1f)
+        (val damage, val add) = modifier as SetDamageLootModifier
+        val base = if (add) 1f - (item.get(DataComponents.DAMAGE) ?: 0).toFloat() / maxDamage else 0f
+        val damageRatio = 1f - (damage.get(context, random) + base).coerceIn(0f, 1f)
         return item.with(DataComponents.DAMAGE, floor(damageRatio * maxDamage).toInt())
     }
 }

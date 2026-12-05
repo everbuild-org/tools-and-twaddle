@@ -24,11 +24,11 @@ internal class CopyStateLootModifierType : LootModifierType {
         StructCodec.struct("block", Codec.KEY, { (it as CopyStateLootModifier).block }, "properties", Codec.STRING.list(), { (it as CopyStateLootModifier).properties }, ::CopyStateLootModifier)!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val copyState = modifier as CopyStateLootModifier
+        (val block, val properties) = modifier as CopyStateLootModifier
         val sourceBlock = context[LootBlockStateContext].blockState() ?: return item
-        if (sourceBlock.key() != copyState.block) return item
+        if (sourceBlock.key() != block) return item
 
-        val selectedProperties = copyState.properties.toSet()
+        val selectedProperties = properties.toSet()
         val copiedProperties = sourceBlock.properties().filterKeys(selectedProperties::contains)
         if (copiedProperties.isEmpty()) return item
 

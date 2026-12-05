@@ -138,6 +138,6 @@ fun <T> BlockRuleset.createHandlers(
     blockHandlerFactory: BlockHandlerFactory<T>,
     handlerKey: (blockKey: Key) -> Key,
 ): Map<Key, T> =
-    blocks.mapValues { (blockKey, behaviour) ->
+    blocks.mapValues { [blockKey, behaviour] ->
         blockHandlerFactory.create(handlerKey(blockKey), behaviour, ruleChainFactory)
     }

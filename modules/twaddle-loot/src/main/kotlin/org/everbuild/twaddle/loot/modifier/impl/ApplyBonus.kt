@@ -49,21 +49,21 @@ internal class ApplyBonusLootModifierType : LootModifierType {
     )!!
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
-        val declaration = modifier as ApplyBonusLootModifier
+        (val enchantment, val formula, val parameters) = modifier as ApplyBonusLootModifier
         val level = context[EnchantmentLevelContext]?.enchantments()?.entries
-            ?.firstOrNull { it.key.key() == declaration.enchantment }?.value ?: 0
+            ?.firstOrNull { it.key.key() == enchantment }?.value ?: 0
         if (level <= 0 || item.amount() <= 0) return item
 
-        val bonus = when (declaration.formula) {
+        val bonus = when (formula) {
             "minecraft:binomial_with_bonus_count" -> {
-                val parameters = requireNotNull(declaration.parameters) {
+                (val extra, val configuredProbability = probability) = requireNotNull(parameters) {
                     "binomial_with_bonus_count requires parameters"
                 }
                 val trials = Math.addExact(
                     level,
-                    requireNotNull(parameters.extra) { "binomial_with_bonus_count requires parameters.extra" },
+                    requireNotNull(extra) { "binomial_with_bonus_count requires parameters.extra" },
                 )
-                val probability = requireNotNull(parameters.probability) {
+                val probability = requireNotNull(configuredProbability) {
                     "binomial_with_bonus_count requires parameters.probability"
                 }
                 require(trials >= 0) { "binomial_with_bonus_count trials must be non-negative" }
@@ -72,7 +72,7 @@ internal class ApplyBonusLootModifierType : LootModifierType {
             }
 
             "minecraft:uniform_bonus_count" -> {
-                val multiplier = requireNotNull(declaration.parameters?.bonusMultiplier) {
+                val multiplier = requireNotNull(parameters?.bonusMultiplier) {
                     "uniform_bonus_count requires parameters.bonusMultiplier"
                 }
                 require(multiplier >= 0) { "uniform_bonus_count bonusMultiplier must be non-negative" }
@@ -84,7 +84,7 @@ internal class ApplyBonusLootModifierType : LootModifierType {
                 return item.withAmount(Math.multiplyExact(item.amount(), multiplier))
             }
 
-            else -> error("Unsupported apply_bonus formula '${declaration.formula}'")
+            else -> error("Unsupported apply_bonus formula '${formula}'")
         }
 
         return item.withAmount(Math.addExact(item.amount(), bonus))
