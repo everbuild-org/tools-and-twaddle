@@ -11,7 +11,7 @@ import net.minestom.server.instance.Instance
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.predicate.BlockPredicate as MinestomBlockPredicate
 import net.minestom.server.item.ItemStack
-import net.minestom.server.item.Material
+import net.minestom.server.item.component.PotDecorations
 import net.minestom.server.item.predicate.ItemPredicate
 import net.minestom.server.registry.Registries
 import net.minestom.server.registry.RegistryTranscoder
@@ -55,7 +55,7 @@ internal class MinestomLootContextAccess(
                         decorations.left(),
                         decorations.right(),
                         decorations.front(),
-                    ).filter { it.material() != Material.BRICK }
+                    )
                 }
                 .orEmpty()
             else -> error("No vanilla dynamic loot source for '$name'")
@@ -63,15 +63,15 @@ internal class MinestomLootContextAccess(
     }
 
     val itemPredicateMatcher = ItemPredicateMatcher { item, predicate ->
-        decodeItemPredicate(predicate, registries).test(item)
+        decodeItemPredicate(predicate, registries).test(item, registries)
     }
 
     val toolPredicateMatcher: ToolPredicateMatcher? = tool?.let { item ->
-        ToolPredicateMatcher { predicate -> decodeItemPredicate(predicate, registries).test(item) }
+        ToolPredicateMatcher { predicate -> decodeItemPredicate(predicate, registries).test(item, registries) }
     }
 
     val blockPredicateMatcher: BlockPredicateMatcher? = block?.let { currentBlock ->
-        BlockPredicateMatcher { fields -> decodeBlockPredicate(fields, registries).test(currentBlock) }
+        BlockPredicateMatcher { fields -> decodeBlockPredicate(fields, registries).test(currentBlock, registries) }
     }
 
     private val locationPredicateEvaluator =
@@ -114,9 +114,16 @@ private fun decodeBlockPredicate(
 @Suppress("UnstableApiUsage")
 private fun decodeBlockEntityComponents(block: Block, registries: Registries): DataComponentMap? {
     val nbt = block.nbt() ?: return null
-    val components = nbt.getCompound("components")
-    return when (val decoded = DataComponent.MAP_NBT_TYPE.decode(RegistryTranscoder(Transcoder.NBT, registries), components)) {
+    val transcoder = RegistryTranscoder(Transcoder.NBT, registries)
+    val components = when (val decoded = DataComponent.MAP_NBT_TYPE.decode(transcoder, nbt.getCompound("components"))) {
         is Result.Ok -> decoded.value
         is Result.Error -> error("Could not decode block entity components: $decoded")
     }
+    if (block.key() != Block.DECORATED_POT.key()) return components
+    val sherds = nbt.get("sherds") ?: return components
+    val decorations = PotDecorations.NBT_TYPE.decode(transcoder, sherds).orElseThrow()
+    return DataComponentMap.applyPatch(
+        components,
+        DataComponentMap.builder().set(DataComponents.POT_DECORATIONS, decorations).build(),
+    )
 }

@@ -16,7 +16,7 @@ import org.everbuild.twaddle.loot.modifier.LootModifier
 import org.everbuild.twaddle.loot.modifier.LootModifierKeys
 import org.everbuild.twaddle.loot.modifier.LootModifierType
 import org.everbuild.twaddle.datapack_primitives.number_provider.NumberProviderDeclaration
-import org.everbuild.twaddle.loot.modifier.context.enchantmentRegistry
+import org.everbuild.twaddle.loot.modifier.context.lootModifierRegistries
 
 data class SetEnchantmentsLootModifier(
     val enchantments: Map<Key, NumberProviderDeclaration<Int>> = emptyMap(),
@@ -35,7 +35,7 @@ internal class SetEnchantmentsLootModifierType : LootModifierType {
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
         (val configuredEnchantments = enchantments, val add) = modifier as SetEnchantmentsLootModifier
-        val enchantmentRegistry = context.enchantmentRegistry()
+        val enchantmentRegistry = context.lootModifierRegistries().enchantment()
         val result = if (item.material() == Material.BOOK) item.withMaterial(Material.ENCHANTED_BOOK) else item
         val component = if (result.material() == Material.ENCHANTED_BOOK) {
             DataComponents.STORED_ENCHANTMENTS

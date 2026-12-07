@@ -16,6 +16,7 @@ dependencies {
     implementation(projects.modules.twaddleTransferRules)
     implementation(projects.modules.twaddleDataDriven)
     implementation(projects.modules.twaddleLoot)
+    testImplementation(projects.testing.twaddleTesting)
 }
 
 val minecraftDataVersionProvider = providers.gradleProperty("minecraft.data.version")
