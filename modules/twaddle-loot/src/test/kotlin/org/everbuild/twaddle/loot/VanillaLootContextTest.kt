@@ -40,6 +40,7 @@ import net.minestom.server.inventory.InventoryType
 import net.minestom.server.item.ItemStack
 import net.minestom.server.item.Material
 import net.minestom.server.item.component.CustomData
+import net.minestom.server.item.component.PotDecorations
 import net.minestom.server.potion.Potion
 import net.minestom.server.potion.PotionEffect
 import net.minestom.server.registry.RegistryKey
@@ -816,5 +817,30 @@ val VanillaLootContextTests by testSuite("Vanilla loot contexts") {
         shouldThrow<IllegalStateException> {
             resolver.resolve(Key.key("test:unknown"), context, Random(0))
         }
+    }
+
+    envTest("decorated pots expose native sherds with their components and retain explicit bricks") { env ->
+        val name = Component.text("Keepsake")
+        val pot = Block.DECORATED_POT.withNbt(
+            CompoundBinaryTag.builder().put(
+                "sherds",
+                CompoundBinaryTag.builder()
+                    .put("back", CompoundBinaryTag.builder()
+                        .putString("id", "minecraft:angler_pottery_sherd")
+                        .put("components", CompoundBinaryTag.builder()
+                            .putString("minecraft:custom_name", "Keepsake")
+                            .build())
+                        .build())
+                    .put("right", CompoundBinaryTag.builder().putString("id", "minecraft:brick").build())
+                    .build(),
+            ).build(),
+        )
+        val context = DataContext.blockBreak(env.createEmptyInstance(), pot, BlockVec.ZERO)
+        val sherd = ItemStack.of(Material.ANGLER_POTTERY_SHERD).with(DataComponents.CUSTOM_NAME, name)
+        val brick = ItemStack.of(Material.BRICK)
+
+        context[DynamicLootResolverContext].resolve(Key.key("minecraft:sherds"), context, Random(0)) shouldBe listOf(sherd, brick)
+        context[LootComponentSourceAccessContext].getComponents("block_entity")
+            ?.get(DataComponents.POT_DECORATIONS) shouldBe PotDecorations(sherd, null, brick, null)
     }
 }

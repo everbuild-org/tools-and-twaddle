@@ -74,7 +74,7 @@ internal class VanillaLocationPredicateEvaluator(
         val decoded = MinestomBlockPredicate.CODEC
             .decode(RegistryTranscoder(Transcoder.JSON, registries), json)
             .orElseThrow()
-        return decoded.test(block)
+        return decoded.test(block, registries)
     }
 
     private fun matchesFluid(block: Block, predicate: FluidLocationPredicate): Boolean {

@@ -12,7 +12,7 @@ import net.minestom.server.item.enchant.Enchantment
 import net.minestom.server.registry.RegistryKey
 import net.minestom.server.registry.TagKey
 import org.everbuild.twaddle.datapack_primitives.context.DataContext
-import org.everbuild.twaddle.loot.modifier.context.enchantmentRegistry
+import org.everbuild.twaddle.loot.modifier.context.lootModifierRegistries
 import org.everbuild.twaddle.loot.modifier.context.lootAdditionalTradeCostAllowed
 import org.everbuild.twaddle.datapack_primitives.predicate.ContextPredicate
 import org.everbuild.twaddle.loot.modifier.LootModifier
@@ -44,7 +44,10 @@ internal class EnchantWithLevelsLootModifierType : LootModifierType {
         val enchantability = item.get(DataComponents.ENCHANTABLE) ?: return item
         if (enchantability <= 0) return item
 
-        val registry = context.enchantmentRegistry()
+        val registries = context.lootModifierRegistries()
+        val registry = registries.enchantment()
+        val materials = registries.material()
+        val itemKey = RegistryKey.of<Material>(item.material().key())
         val options = configuredOptions?.let { registry.enchantmentOptions(it) } ?: registry.keys().toList()
         val isBook = item.material() == Material.BOOK
         val baseLevelCost = levels.get(context, random)
@@ -54,8 +57,8 @@ internal class EnchantWithLevelsLootModifierType : LootModifierType {
         levelCost = (levelCost + levelCost * randomSpan).roundToInt().coerceAtLeast(1)
         val available = options.mapNotNull { key ->
             val enchantment = registry.get(key) ?: error("No enchantment registered for $key")
-            val itemKey = RegistryKey.of<Material>(item.material().key())
-            val applicable = isBook || (enchantment.primaryItems()?.contains(itemKey) ?: enchantment.supportedItems().contains(itemKey))
+            val applicableItems = enchantment.primaryItems() ?: enchantment.supportedItems()
+            val applicable = isBook || applicableItems.contains(materials, itemKey)
             if (!applicable) return@mapNotNull null
 
             val level = (enchantment.maxLevel() downTo 1).firstOrNull { candidateLevel ->
@@ -125,6 +128,7 @@ internal class EnchantWithLevelsLootModifierType : LootModifierType {
         if (left == right) return false
         val leftEnchantment = get(left) ?: return false
         val rightEnchantment = get(right) ?: return false
-        return !leftEnchantment.exclusiveSet().contains(right) && !rightEnchantment.exclusiveSet().contains(left)
+        return !leftEnchantment.exclusiveSet().contains(this, right) &&
+            !rightEnchantment.exclusiveSet().contains(this, left)
     }
 }

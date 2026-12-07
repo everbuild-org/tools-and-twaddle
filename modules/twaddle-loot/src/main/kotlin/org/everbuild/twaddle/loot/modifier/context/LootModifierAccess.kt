@@ -21,8 +21,8 @@ val LootAdditionalTradeCostAllowedContext = DataContextKey<Boolean>("twaddle:loo
 fun DataContext.withLootModifierRegistries(registries: Registries) =
     withBehaviour(LootModifierRegistriesContext, registries)
 
-internal fun DataContext.enchantmentRegistry() =
-    getBehaviour(LootModifierRegistriesContext).enchantment()
+internal fun DataContext.lootModifierRegistries() =
+    getBehaviour(LootModifierRegistriesContext)
 
 @JvmSynthetic
 fun DataContext.withLootComponentSourceAccess(access: LootComponentSourceAccess) =

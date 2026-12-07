@@ -11,7 +11,7 @@ import net.minestom.server.item.enchant.Enchantment
 import net.minestom.server.registry.RegistryKey
 import net.minestom.server.registry.TagKey
 import org.everbuild.twaddle.datapack_primitives.context.DataContext
-import org.everbuild.twaddle.loot.modifier.context.enchantmentRegistry
+import org.everbuild.twaddle.loot.modifier.context.lootModifierRegistries
 import org.everbuild.twaddle.loot.modifier.context.lootAdditionalTradeCostAllowed
 import org.everbuild.twaddle.datapack_primitives.predicate.ContextPredicate
 import org.everbuild.twaddle.loot.modifier.LootModifier
@@ -40,12 +40,15 @@ internal class EnchantRandomlyLootModifierType : LootModifierType {
 
     override fun apply(modifier: LootModifier, item: ItemStack, context: DataContext, random: Random): ItemStack {
         (val configuredOptions = options, val onlyCompatible, val includeAdditionalCostComponent) = modifier as EnchantRandomlyLootModifier
-        val registry = context.enchantmentRegistry()
+        val registries = context.lootModifierRegistries()
+        val registry = registries.enchantment()
+        val materials = registries.material()
+        val itemKey = RegistryKey.of<Material>(item.material().key())
         val options = configuredOptions?.let { registry.enchantmentOptions(it) } ?: registry.keys().toList()
         val isBook = item.material() == Material.BOOK
         val candidates = options.filter { key ->
             val enchantment = checkNotNull(registry.get(key))
-            !onlyCompatible || isBook || enchantment.supportedItems().contains(RegistryKey.of(item.material().key()))
+            !onlyCompatible || isBook || enchantment.supportedItems().contains(materials, itemKey)
         }
         if (candidates.isEmpty()) return item
 
