@@ -23,6 +23,8 @@ jobs:
         uses: JetBrains/qodana-action@v2026.3.2
         with:
           pr-mode: false
+          # Match the action's cache prefix so PRs can restore their base branch's cache.
+          additional-cache-key: qodana-2026.3-${{ github.base_ref && format('refs/heads/{0}', github.base_ref) || github.ref }}
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_72464431 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'
