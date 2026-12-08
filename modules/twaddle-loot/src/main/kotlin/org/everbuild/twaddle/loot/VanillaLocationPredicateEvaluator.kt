@@ -87,20 +87,21 @@ internal class VanillaLocationPredicateEvaluator(
     }
 
     private fun matchesFluid(block: Block, predicate: FluidLocationPredicate): Boolean {
-        val waterSource = block.getProperty("waterlogged") == "true" || block.key() in submergedWaterBlocks
-        val fluidKey = when {
-            waterSource -> FluidKeys.WATER
-            block.fluid() -> RegistryKey.of(block.key())
-            else -> FluidKeys.EMPTY
+        val blockKey = block.key()
+        val fluidKey = when (blockKey) {
+            FluidKeys.WATER.key(), FluidKeys.LAVA.key() -> RegistryKey.of(blockKey)
+            else -> if (block.getProperty("waterlogged") == "true" || blockKey in submergedWaterBlocks) {
+                FluidKeys.WATER
+            } else {
+                FluidKeys.EMPTY
+            }
         }
-        val fluids = registries.fluid()
-        if (fluids.get(fluidKey) == null) return false
-        predicate.fluids?.let { if (!matchesEntrySet(it, fluids, fluidKey)) return false }
+        predicate.fluids?.let { if (!matchesEntrySet(it, registries.fluid(), fluidKey)) return false }
         val state = predicate.state.orEmpty()
         if (state.isEmpty()) return true
         if (fluidKey == FluidKeys.EMPTY) return false
 
-        val blockLevel = if (waterSource) 0 else block.getProperty("level")?.toIntOrNull() ?: return false
+        val blockLevel = if (blockKey == fluidKey.key()) block.properties().getValue("level").toInt() else 0
         // Block levels 1–7 encode decreasing depth, and levels 8–15 encode falling fluid.
         val fluidLevel = if (blockLevel in 1..7) 8 - blockLevel else 8
         val source = blockLevel == 0
