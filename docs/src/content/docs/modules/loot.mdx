@@ -243,6 +243,11 @@ component-source access, a dynamic loot resolver, and a block predicate matcher.
 enchantment level from the supplied tool and provide a tool matcher when Minestom access can do so. Explicit values
 added to a context take precedence over these factory defaults.
 
+Fluid location predicates use Minecraft 26.4 fluid state. Match water or lava by ID or tag and use `state.source`
+to distinguish sources from flows. Source and falling fluids both have `state.level` 8, while horizontal flows
+have levels 1 through 7. Waterlogged blocks count as water sources. Replace source checks that used `state.level`
+0 with `state.source` set to true.
+
 The simple factory overloads create a `DefaultRandomSequenceController`. It creates one unseeded `Random` per sequence
 key for the life of that controller. This is convenient for ordinary use; inject your own controller when you need
 world-seeded Minecraft sequence behavior or deterministic tests.

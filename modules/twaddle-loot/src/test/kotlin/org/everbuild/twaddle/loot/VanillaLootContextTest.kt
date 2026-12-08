@@ -63,6 +63,7 @@ import org.everbuild.twaddle.datapack_primitives.context.FluidLocationPredicate
 import org.everbuild.twaddle.datapack_primitives.context.ItemPredicateMatcherContext
 import org.everbuild.twaddle.datapack_primitives.context.KilledByPlayerContext
 import org.everbuild.twaddle.datapack_primitives.context.LocationContextKey
+import org.everbuild.twaddle.datapack_primitives.context.LOCATION_PREDICATE_CODEC
 import org.everbuild.twaddle.datapack_primitives.context.LocationEntityPredicate
 import org.everbuild.twaddle.datapack_primitives.context.LocationPredicate
 import org.everbuild.twaddle.datapack_primitives.context.LocationPositionPredicate
@@ -560,13 +561,13 @@ val VanillaLootContextTests by testSuite("Vanilla loot contexts") {
         location.evaluator.matches(
             location.origin,
             fluidPredicate.copy(
-                fluid = fluidPredicate.fluid?.copy(state = mapOf("level" to LocationRange("0", "0"))),
+                fluid = fluidPredicate.fluid?.copy(state = mapOf("level" to LocationRange("8", "8"))),
             ),
         ) shouldBe true
         location.evaluator.matches(
             location.origin,
             fluidPredicate.copy(
-                fluid = fluidPredicate.fluid?.copy(state = mapOf("level" to LocationRange("0", "1"))),
+                fluid = fluidPredicate.fluid?.copy(state = mapOf("level" to LocationRange("7", "8"))),
             ),
         ) shouldBe true
         location.evaluator.matches(
@@ -628,24 +629,38 @@ val VanillaLootContextTests by testSuite("Vanilla loot contexts") {
         distantLocation.evaluator.matches(distantLocation.origin, LocationPredicate(smokey = true)) shouldBe false
     }
 
-    envTest("waterlogged blocks expose water to fluid location predicates") { env ->
+    envTest("location predicates distinguish source, flowing, falling, and absent fluid") { env ->
         val instance = env.createEmptyInstance()
         val position = BlockVec(1, 2, 3)
         instance.loadChunk(position.chunkX(), position.chunkZ()).join()
-        val waterloggedStairs = requireNotNull(Block.fromKey(Key.key("minecraft:oak_stairs")))
-            .withProperty("waterlogged", "true")
-        instance.setBlock(position, waterloggedStairs)
+        val location = DataContext.blockBreak(instance, Block.AIR, position)[LocationContextKey]
+        fun matches(block: Block, fluid: String): Boolean {
+            val predicate = LOCATION_PREDICATE_CODEC.decode(
+                Transcoder.JSON,
+                JsonParser.parseString("""{"fluid":$fluid}"""),
+            ).orElseThrow()
+            instance.setBlock(position, block)
+            return location.evaluator.matches(location.origin, predicate)
+        }
 
-        val location = DataContext.blockBreak(instance, waterloggedStairs, position)[LocationContextKey]
-        location.evaluator.matches(
-            location.origin,
-            LocationPredicate(
-                fluid = FluidLocationPredicate(
-                    fluids = RegistryEntrySet(listOf(RegistryEntryReference(Key.key("minecraft:water")))),
-                    state = mapOf("level" to LocationRange("0", "0")),
-                ),
-            ),
+        val sourceWater = """{"fluids":"#minecraft:water","state":{"source":true,"level":8}}"""
+        matches(Block.WATER, sourceWater) shouldBe true
+        matches(Block.OAK_STAIRS.withProperty("waterlogged", "true"), sourceWater) shouldBe true
+        matches(Block.KELP, sourceWater) shouldBe true
+        matches(Block.BUBBLE_COLUMN, sourceWater) shouldBe true
+        matches(Block.OAK_STAIRS, sourceWater) shouldBe false
+        matches(Block.WATER.withProperty("level", "8"), sourceWater) shouldBe false
+
+        val partialFlow = """{"fluids":"minecraft:water","state":{"source":false,"level":{"min":4,"max":"6"}}}"""
+        matches(Block.WATER.withProperty("level", "3"), partialFlow) shouldBe true
+        matches(Block.WATER.withProperty("level", "5"), partialFlow) shouldBe false
+        matches(Block.LAVA.withProperty("level", "3"), partialFlow) shouldBe false
+        matches(
+            Block.LAVA.withProperty("level", "15"),
+            """{"fluids":"minecraft:lava","state":{"source":"false","level":8}}""",
         ) shouldBe true
+        matches(Block.STONE, """{"fluids":"minecraft:empty"}""") shouldBe true
+        matches(Block.STONE, """{"state":{"source":false}}""") shouldBe false
     }
 
     envTest("container, interaction, and entity-death contexts expose their vanilla roles") { env ->

@@ -1,5 +1,5 @@
 [versions]
-minestom = "2026.12.07b-26.3"
+minestom = "2026.12.08a-26.4"
 kotlin = "2.5.0"
 log4j = "2.26.1"
 slf4j = "2.0.20"

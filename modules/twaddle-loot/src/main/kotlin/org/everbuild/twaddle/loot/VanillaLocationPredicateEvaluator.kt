@@ -6,6 +6,7 @@ import net.minestom.server.instance.Instance
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.BlockTags
 import net.minestom.server.instance.block.predicate.BlockPredicate as MinestomBlockPredicate
+import net.minestom.server.instance.fluid.FluidKeys
 import net.minestom.server.registry.Registries
 import net.minestom.server.registry.Registry
 import net.minestom.server.registry.RegistryKey
@@ -19,6 +20,14 @@ import org.everbuild.twaddle.datapack_primitives.context.RegistryEntrySet
 import org.everbuild.twaddle.datapack_primitives.context.BLOCK_LOCATION_PREDICATE_CODEC
 import kotlin.math.floor
 import kotlin.math.max
+
+private val submergedWaterBlocks = setOf(
+    Block.BUBBLE_COLUMN.key(),
+    Block.KELP.key(),
+    Block.KELP_PLANT.key(),
+    Block.SEAGRASS.key(),
+    Block.TALL_SEAGRASS.key(),
+)
 
 internal class VanillaLocationPredicateEvaluator(
     private val instance: Instance,
@@ -78,39 +87,30 @@ internal class VanillaLocationPredicateEvaluator(
     }
 
     private fun matchesFluid(block: Block, predicate: FluidLocationPredicate): Boolean {
-        val fluidKey = fluidKey(block) ?: return false
-        val fluid = registries.fluid().get(fluidKey) ?: return false
-        val registryKey = registries.fluid().getKey(fluid) ?: return false
-        predicate.fluids?.let { if (!matchesEntrySet(it, registries.fluid(), registryKey)) return false }
-
-        val properties = if (block.getProperty("waterlogged") == "true") {
-            mapOf("level" to "0")
-        } else {
-            block.properties()
+        val waterSource = block.getProperty("waterlogged") == "true" || block.key() in submergedWaterBlocks
+        val fluidKey = when {
+            waterSource -> FluidKeys.WATER
+            block.fluid() -> RegistryKey.of(block.key())
+            else -> FluidKeys.EMPTY
         }
-        return predicate.state.orEmpty().all { [name, range] ->
-            properties[name]?.let { matchesState(it, range) } == true
+        val fluids = registries.fluid()
+        if (fluids.get(fluidKey) == null) return false
+        predicate.fluids?.let { if (!matchesEntrySet(it, fluids, fluidKey)) return false }
+        val state = predicate.state.orEmpty()
+        if (state.isEmpty()) return true
+        if (fluidKey == FluidKeys.EMPTY) return false
+
+        val blockLevel = if (waterSource) 0 else block.getProperty("level")?.toIntOrNull() ?: return false
+        // Block levels 1–7 encode decreasing depth, and levels 8–15 encode falling fluid.
+        val fluidLevel = if (blockLevel in 1..7) 8 - blockLevel else 8
+        val source = blockLevel == 0
+        return state.all { [name, range] ->
+            when (name) {
+                "level" -> range.matchesState(fluidLevel) { it.toIntOrNull()?.takeIf { level -> level in 1..8 } }
+                "source" -> range.matchesState(source, String::toBooleanStrictOrNull)
+                else -> false
+            }
         }
-    }
-
-    private fun matchesState(actual: String, range: LocationRange<String>): Boolean {
-        val minimum = range.min
-        val maximum = range.max
-        if (minimum == null && maximum == null) return true
-        if (minimum == maximum) return actual == minimum
-
-        val actualNumber = actual.toIntOrNull() ?: return false
-        val minimumNumber = minimum?.toIntOrNull() ?: if (minimum == null) null else return false
-        val maximumNumber = maximum?.toIntOrNull() ?: if (maximum == null) null else return false
-        return (minimumNumber == null || actualNumber >= minimumNumber) &&
-            (maximumNumber == null || actualNumber <= maximumNumber)
-    }
-
-    private fun fluidKey(block: Block): Key? {
-        if (block.getProperty("waterlogged") == "true") return Key.key("minecraft:water")
-        val key = block.key()
-        if (!block.fluid()) return null
-        return key.takeIf { registries.fluid().get(it) != null }
     }
 
     @Suppress("UnstableApiUsage")
@@ -173,4 +173,10 @@ private fun <T : Comparable<T>> LocationRange<T>.matches(value: T): Boolean {
     val minimum = min
     val maximum = max
     return (minimum == null || value >= minimum) && (maximum == null || value <= maximum)
+}
+
+private fun <T : Comparable<T>> LocationRange<String>.matchesState(value: T, parse: (String) -> T?): Boolean {
+    val minimum = min?.let { parse(it) ?: return false }
+    val maximum = max?.let { parse(it) ?: return false }
+    return LocationRange(minimum, maximum).matches(value)
 }
