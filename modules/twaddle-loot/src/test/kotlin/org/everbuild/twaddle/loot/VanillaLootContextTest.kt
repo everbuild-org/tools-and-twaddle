@@ -659,8 +659,19 @@ val VanillaLootContextTests by testSuite("Vanilla loot contexts") {
             Block.LAVA.withProperty("level", "15"),
             """{"fluids":"minecraft:lava","state":{"source":"false","level":8}}""",
         ) shouldBe true
-        matches(Block.STONE, """{"fluids":"minecraft:empty"}""") shouldBe true
+        val emptyFluid = """{"fluids":"minecraft:empty"}"""
+        matches(Block.STONE, emptyFluid) shouldBe true
+        val dryCoral = Block.TUBE_CORAL.withProperty("waterlogged", "false")
+        matches(dryCoral, emptyFluid) shouldBe true
+        matches(dryCoral.withProperty("waterlogged", "true"), sourceWater) shouldBe true
         matches(Block.STONE, """{"state":{"source":false}}""") shouldBe false
+
+        matches(Block.WATER, """{"state":{"falling":false}}""") shouldBe false
+        matches(Block.WATER, """{"state":{"source":"yes"}}""") shouldBe false
+        matches(Block.WATER, """{"state":{"level":{"max":"deep"}}}""") shouldBe false
+        matches(Block.WATER, """{"state":{"level":{"max":9}}}""") shouldBe false
+        matches(Block.WATER, """{"state":{"level":{"min":7}}}""") shouldBe true
+        matches(Block.WATER, """{"state":{"level":{"max":7}}}""") shouldBe false
     }
 
     envTest("container, interaction, and entity-death contexts expose their vanilla roles") { env ->
